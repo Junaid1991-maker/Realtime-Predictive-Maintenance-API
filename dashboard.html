@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asset Health Dashboard - Predictive Maintenance</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom font */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117; /* Dark background */
+        }
+        /* Custom utility for severity colors */
+        .severity-low {
+            background-color: #22c55e; /* Green */
+        }
+        .severity-medium {
+            background-color: #facc15; /* Yellow */
+        }
+        .severity-high {
+            background-color: #f97316; /* Orange */
+        }
+        .severity-critical {
+            background-color: #ef4444; /* Red */
+        }
+        /* Gradient for cards */
+        .card-gradient {
+            background: linear-gradient(135deg, #1f2937, #111827);
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 text-white">
+
+    <div class="max-w-7xl mx-auto">
+        <h1 class="text-3xl md:text-5xl font-extrabold text-green-400 mb-2">Predictive Maintenance Live Feed</h1>
+        <p class="text-gray-400 mb-8">Monitoring critical assets for PUMP-001 and PIPELINE-A. Data updates every 3 seconds.</p>
+
+        <!-- Main Dashboard Grid (Responsive) -->
+        <div id="dashboard-container" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+            <!-- PUMP-001 Card -->
+            <div id="PUMP-001-card" class="card-gradient rounded-xl shadow-2xl p-6 border border-gray-700 transition duration-500 ease-in-out transform hover:scale-[1.01]">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-bold text-blue-400">Asset: PUMP-001</h2>
+                    <span id="PUMP-001-severity" class="px-4 py-1 text-sm font-semibold text-gray-900 rounded-full">LOADING</span>
+                </div>
+                <div id="PUMP-001-status" class="text-sm text-gray-300 mb-4">Initial check...</div>
+                
+                <div class="mb-4">
+                    <p class="text-lg font-mono">Failure Probability: <span id="PUMP-001-prob" class="font-extrabold text-white">0.00</span></p>
+                </div>
+
+                <div class="bg-gray-800 p-4 rounded-lg">
+                    <h3 class="text-sm font-semibold text-gray-400 mb-2">ACTION PLAN</h3>
+                    <p id="PUMP-001-action" class="text-sm text-yellow-300 italic">Waiting for sufficient data to generate features and prediction...</p>
+                </div>
+            </div>
+
+            <!-- PIPELINE-A Card -->
+            <div id="PIPELINE-A-card" class="card-gradient rounded-xl shadow-2xl p-6 border border-gray-700 transition duration-500 ease-in-out transform hover:scale-[1.01]">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-bold text-blue-400">Asset: PIPELINE-A</h2>
+                    <span id="PIPELINE-A-severity" class="px-4 py-1 text-sm font-semibold text-gray-900 rounded-full">LOADING</span>
+                </div>
+                <div id="PIPELINE-A-status" class="text-sm text-gray-300 mb-4">Initial check...</div>
+                
+                <div class="mb-4">
+                    <p class="text-lg font-mono">Failure Probability: <span id="PIPELINE-A-prob" class="font-extrabold text-white">0.00</span></p>
+                </div>
+
+                <div class="bg-gray-800 p-4 rounded-lg">
+                    <h3 class="text-sm font-semibold text-gray-400 mb-2">ACTION PLAN</h3>
+                    <p id="PIPELINE-A-action" class="text-sm text-yellow-300 italic">Waiting for sufficient data to generate features and prediction...</p>
+                </div>
+            </div>
+
+        </div> <!-- End Grid -->
+
+        <!-- Features Table -->
+        <div class="mt-12 bg-gray-900 rounded-xl p-6 shadow-xl border border-gray-700">
+            <h2 class="text-2xl font-bold text-gray-200 mb-4">Data Engineering Insights (PUMP-001)</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left text-gray-400">
+                    <thead class="text-xs text-gray-200 uppercase bg-gray-700">
+                        <tr>
+                            <th scope="col" class="py-3 px-6">Feature</th>
+                            <th scope="col" class="py-3 px-6">PUMP-001 Value</th>
+                            <th scope="col" class="py-3 px-6">Pipeline-A Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="bg-gray-800 border-b border-gray-700 hover:bg-gray-700">
+                            <th scope="row" class="py-4 px-6 font-medium text-white whitespace-nowrap">Max Temperature ($\text{C}$)</th>
+                            <td class="py-4 px-6" id="PUMP-001-max-temp">N/A</td>
+                            <td class="py-4 px-6" id="PIPELINE-A-max-temp">N/A</td>
+                        </tr>
+                        <tr class="bg-gray-800 border-b border-gray-700 hover:bg-gray-700">
+                            <th scope="row" class="py-4 px-6 font-medium text-white whitespace-nowrap">Mean Vibration ($\text{g}$)</th>
+                            <td class="py-4 px-6" id="PUMP-001-mean-vib">N/A</td>
+                            <td class="py-4 px-6" id="PIPELINE-A-mean-vib">N/A</td>
+                        </tr>
+                        <tr class="bg-gray-800 border-b border-gray-700 hover:bg-gray-700">
+                            <th scope="row" class="py-4 px-6 font-medium text-white whitespace-nowrap">Temperature Rate of Change</th>
+                            <td class="py-4 px-6" id="PUMP-001-temp-roc">N/A</td>
+                            <td class="py-4 px-6" id="PIPELINE-A-temp-roc">N/A</td>
+                        </tr>
+                        <tr class="bg-gray-800 border-b border-gray-700 hover:bg-gray-700">
+                            <th scope="row" class="py-4 px-6 font-medium text-white whitespace-nowrap">Vibration Rate of Change</th>
+                            <td class="py-4 px-6" id="PUMP-001-vib-roc">N/A</td>
+                            <td class="py-4 px-6" id="PIPELINE-A-vib-roc">N/A</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-xs text-gray-500 mt-4">These features are calculated over a 5-minute rolling window by the API.</p>
+        </div>
+
+    </div>
+
+    <!-- JavaScript for API Polling and Rendering -->
+    <script>
+        const API_URL = 'http://127.0.0.1:5000/api/sensor_data';
+        const ASSETS = ['PUMP-001', 'PIPELINE-A'];
+
+        // Store the last received prediction for each asset
+        let lastPredictions = {};
+
+        function getSeverityColor(severity) {
+            switch (severity.toUpperCase()) {
+                case 'LOW': return 'severity-low';
+                case 'MEDIUM': return 'severity-medium';
+                case 'HIGH': return 'severity-high';
+                case 'CRITICAL': return 'severity-critical';
+                case 'DATA BUFFERING': return 'bg-blue-500';
+                default: return 'bg-gray-500';
+            }
+        }
+
+        function updateAssetCard(assetId, data) {
+            const severityElement = document.getElementById(`${assetId}-severity`);
+            const probElement = document.getElementById(`${assetId}-prob`);
+            const actionElement = document.getElementById(`${assetId}-action`);
+            const statusElement = document.getElementById(`${assetId}-status`);
+            const cardElement = document.getElementById(`${assetId}-card`);
+
+            // 1. Update Severity Badge and Card Color
+            const severity = data.severity || 'LOW';
+            const colorClass = getSeverityColor(severity);
+            
+            severityElement.textContent = severity;
+            severityElement.className = `px-4 py-1 text-sm font-semibold rounded-full ${colorClass} transition-colors duration-500`;
+            
+            // 2. Update Probability and Action
+            if (data.status === "Prediction Complete") {
+                const probability = data.failure_probability ? data.failure_probability.toFixed(2) : '0.00';
+                probElement.textContent = probability;
+                actionElement.textContent = data.action_plan;
+                actionElement.classList.remove('text-yellow-300', 'italic');
+                actionElement.classList.add('text-white');
+                statusElement.textContent = `Prediction updated at ${new Date(data.timestamp * 1000).toLocaleTimeString()}`;
+
+            } else {
+                // Data Buffering State
+                probElement.textContent = '0.00';
+                actionElement.textContent = data.message || 'Waiting for first prediction...';
+                actionElement.classList.add('text-yellow-300', 'italic');
+                actionElement.classList.remove('text-white');
+                statusElement.textContent = `Status: ${data.status}`;
+            }
+
+            // 3. Update Features Table (if features exist)
+            const features = data.features_used;
+            if (features) {
+                document.getElementById(`${assetId}-max-temp`).textContent = features.max_temperature ? features.max_temperature.toFixed(2) : 'N/A';
+                document.getElementById(`${assetId}-mean-vib`).textContent = features.mean_vibration ? features.mean_vibration.toFixed(2) : 'N/A';
+                // Display Rate of Change (RoC) values
+                document.getElementById(`${assetId}-temp-roc`).textContent = features.temp_rate_of_change ? features.temp_rate_of_change.toFixed(4) : 'N/A';
+                document.getElementById(`${assetId}-vib-roc`).textContent = features.vib_rate_of_change ? features.vib_rate_of_change.toFixed(4) : 'N/A';
+            }
+            
+            // Store or update the last prediction
+            lastPredictions[assetId] = data;
+        }
+
+        // Simulates receiving a data packet for a specific asset to kick off the prediction
+        async function fetchPrediction(assetId) {
+            try {
+                // We send an empty POST request to the API. 
+                // In a real system, the API would have a WebSocket connection,
+                // but here, we trigger the prediction logic by polling the API 
+                // with a generic request.
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    // Send a minimal payload just to trigger the API's processing logic
+                    body: JSON.stringify({ asset_id: assetId, temperature_c: 0, vibration_g: 0, pressure_psi: 0 }) 
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                updateAssetCard(assetId, data);
+
+            } catch (error) {
+                console.error(`Could not fetch data for ${assetId}:`, error);
+                const statusElement = document.getElementById(`${assetId}-status`);
+                const severityElement = document.getElementById(`${assetId}-severity`);
+                statusElement.textContent = "API OFFLINE or Error. Please check Flask server.";
+                severityElement.textContent = "ERROR";
+                severityElement.className = "px-4 py-1 text-sm font-semibold rounded-full bg-red-800 text-white";
+            }
+        }
+
+        // Main Polling Loop: Fetches prediction for both assets
+        function startDashboardPolling() {
+            // Fetch for each asset to simulate a check for both
+            ASSETS.forEach(fetchPrediction);
+
+            // Set up a continuous poll
+            setInterval(() => {
+                ASSETS.forEach(fetchPrediction);
+            }, 3000); // Poll every 3 seconds
+        }
+        
+        // Start the dashboard when the window loads
+        window.onload = startDashboardPolling;
+
+    </script>
+</body>
+</html>
